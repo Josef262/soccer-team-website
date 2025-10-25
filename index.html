@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soccer Team Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        nav {
+            background-color: #34495e;
+            padding: 1rem;
+        }
+        nav a {
+            color: white;
+            margin: 0 1rem;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        nav a:hover {
+            color: #3498db;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .section {
+            display: none;
+            background: white;
+            padding: 2rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .section.active {
+            display: block;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            margin: 0.5rem;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.5rem;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        .filter-section {
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 600px) {
+            nav a {
+                display: block;
+                margin: 0.5rem 0;
+            }
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Soccer Team Management</h1>
+    </header>
+    <nav>
+        <a href="#" onclick="showSection('home')">Home</a>
+        <a href="#" onclick="showSection('dashboard')">Team Dashboard</a>
+        <a href="#" onclick="showSection('players')">Player Profiles</a>
+        <a href="#" onclick="showSection('fixtures')">Match Fixtures</a>
+        <a href="#" onclick="showSection('attendance')">Training Attendance</a>
+        <a href="#" onclick="showSection('stats')">Stats & Analytics</a>
+        <a href="#" onclick="showSection('admin')">Admin Panel</a>
+    </nav>
+    <div class="container">
+        <div id="home" class="section active">
+            <h2>Welcome to Soccer Team Management</h2>
+            <p>Manage your team's players, matches, training, and stats efficiently.</p>
+        </div>
+        <div id="dashboard" class="section">
+            <h2>Team Dashboard</h2>
+            <p>Overview of team performance and upcoming events.</p>
+            <button onclick="showMonthlySummary()">View Monthly Summary</button>
+        </div>
+        <div id="players" class="section">
+            <h2>Player Profiles</h2>
+            <button onclick="addPlayer()">Add Player</button>
+            <table id="playerTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Position</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="playerTableBody"></tbody>
+            </table>
+        </div>
+        <div id="fixtures" class="section">
+            <h2>Match Fixtures</h2>
+            <button onclick="addMatchResult()">Add Match Result</button>
+            <table id="matchTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Opponent</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody id="matchTableBody"></tbody>
+            </table>
+        </div>
+        <div id="attendance" class="section">
+            <h2>Training Attendance</h2>
+            <button onclick="logAttendance()">Log Attendance</button>
+            <table id="attendanceTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Player</th>
+                        <th>Attended</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTableBody"></tbody>
+            </table>
+        </div>
+        <div id="stats" class="section">
+            <h2>Stats & Analytics</h2>
+            <div class="filter-section">
+                <label>Filter by Month:</label>
+                <select id="monthFilter" onchange="filterStats()">
+                    <option value="all">All</option>
+                    <option value="2025-10">October 2025</option>
+                </select>
+                <label>Filter by Player:</label>
+                <select id="playerFilter" onchange="filterStats()">
+                    <option value="all">All</option>
+                </select>
+            </div>
+            <table id="statsTable">
+                <thead>
+                    <tr>
+                        <th>Player</th>
+                        <th>Goals</th>
+                        <th>Assists</th>
+                    </tr>
+                </thead>
+                <tbody id="statsTableBody"></tbody>
+            </table>
+        </div>
+        <div id="admin" class="section">
+            <h2>Admin Panel</h2>
+            <p>Manage users and data (Admin access only).</p>
+            <button onclick="alert('Admin feature: Manage user roles')">Manage Roles</button>
+        </div>
+    </div>
+    <script>
+        // Simulated database
+        let db = {
+            players: [
+                { id: 1, name: "John Doe", position: "Forward" },
+                { id: 2, name: "Jane Smith", position: "Midfielder" }
+            ],
+            matches: [
+                { id: 1, date: "2025-10-01", opponent: "Team A", result: "2-1" },
+                { id: 2, date: "2025-10-08", opponent: "Team B", result: "0-3" }
+            ],
+            trainingLogs: [
+                { id: 1, date: "2025-10-01", playerId: 1, attended: true },
+                { id: 2, date: "2025-10-01", playerId: 2, attended: false }
+            ],
+            stats: [
+                { playerId: 1, goals: 2, assists: 1, month: "2025-10" },
+                { playerId: 2, goals: 0, assists: 2, month: "2025-10" }
+            ]
+        };
+
+        // Show/hide sections
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            if (sectionId === 'players') loadPlayers();
+            if (sectionId === 'fixtures') loadMatches();
+            if (sectionId === 'attendance') loadAttendance();
+            if (sectionId === 'stats') loadStats();
+        }
+
+        // Load players
+        function loadPlayers() {
+            const tbody = document.getElementById('playerTableBody');
+            tbody.innerHTML = '';
+            db.players.forEach(player => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${player.name}</td>
+                    <td>${player.position}</td>
+                    <td>
+                        <button onclick="editPlayer(${player.id})">Edit</button>
+                        <button onclick="deletePlayer(${player.id})">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            updatePlayerFilter();
+        }
+
+        // Load matches
+        function loadMatches() {
+            const tbody = document.getElementById('matchTableBody');
+            tbody.innerHTML = '';
+            db.matches.forEach(match => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${match.date}</td>
+                    <td>${match.opponent}</td>
+                    <td>${match.result}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Load attendance
+        function loadAttendance() {
+            const tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = '';
+            db.trainingLogs.forEach(log => {
+                const player = db.players.find(p => p.id === log.playerId);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${log.date}</td>
+                    <td>${player ? player.name : 'Unknown'}</td>
+                    <td>${log.attended ? 'Yes' : 'No'}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Load stats
+        function loadStats() {
+            const tbody = document.getElementById('statsTableBody');
+            tbody.innerHTML = '';
+            const month = document.getElementById('monthFilter').value;
+            const playerId = document.getElementById('playerFilter').value;
+            let filteredStats = db.stats;
+            if (month !== 'all') filteredStats = filteredStats.filter(s => s.month === month);
+            if (playerId !== 'all') filteredStats = filteredStats.filter(s => s.playerId === parseInt(playerId));
+            filteredStats.forEach(stat => {
+                const player = db.players.find(p => p.id === stat.playerId);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${player ? player.name : 'Unknown'}</td>
+                    <td>${stat.goals}</td>
+                    <td>${stat.assists}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Update player filter dropdown
+        function updatePlayerFilter() {
+            const playerFilter = document.getElementById('playerFilter');
+            playerFilter.innerHTML = '<option value="all">All</option>';
+            db.players.forEach(player => {
+                const option = document.createElement('option');
+                option.value = player.id;
+                option.textContent = player.name;
+                playerFilter.appendChild(option);
+            });
+        }
+
+        // CRUD operations (simulated)
+        function addPlayer() {
+            const name = prompt("Enter player name:");
+            const position = prompt("Enter player position:");
+            if (name && position) {
+                const newPlayer = { id: db.players.length + 1, name, position };
+                db.players.push(newPlayer);
+                loadPlayers();
+            }
+        }
+
+        function editPlayer(id) {
+            const player = db.players.find(p => p.id === id);
+            const name = prompt("Edit player name:", player.name);
+            const position = prompt("Edit player position:", player.position);
+            if (name && position) {
+                player.name = name;
+                player.position = position;
+                loadPlayers();
+            }
+        }
+
+        function deletePlayer(id) {
+            if (confirm("Delete this player?")) {
+                db.players = db.players.filter(p => p.id !== id);
+                loadPlayers();
+            }
+        }
+
+        function addMatchResult() {
+            const date = prompt("Enter match date (YYYY-MM-DD):");
+            const opponent = prompt("Enter opponent name:");
+            const result = prompt("Enter result (e.g., 2-1):");
+            if (date && opponent && result) {
+                db.matches.push({ id: db.matches.length + 1, date, opponent, result });
+                loadMatches();
+            }
+        }
+
+        function logAttendance() {
+            const date = prompt("Enter training date (YYYY-MM-DD):");
+            const playerName = prompt("Enter player name:");
+            const attended = confirm("Did the player attend?");
+            const player = db.players.find(p => p.name.toLowerCase() === playerName.toLowerCase());
+            if (date && player) {
+                db.trainingLogs.push({ id: db.trainingLogs.length + 1, date, playerId: player.id, attended });
+                loadAttendance();
+            } else {
+                alert("Player not found!");
+            }
+        }
+
+        function showMonthlySummary() {
+            const month = prompt("Enter month (YYYY-MM):");
+            if (month) {
+                const stats = db.stats.filter(s => s.month === month);
+                let summary = `Monthly Summary for ${month}:\n`;
+                stats.forEach(stat => {
+                    const player = db.players.find(p => p.id === stat.playerId);
+                    summary += `${player.name}: ${stat.goals} goals, ${stat.assists} assists\n`;
+                });
+                alert(summary || "No stats for this month.");
+            }
+        }
+
+        function filterStats() {
+            loadStats();
+        }
+
+        // Initialize
+        showSection('home');
+    </script>
+</body>
+</html>
